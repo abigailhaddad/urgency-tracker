@@ -1175,10 +1175,9 @@
   "status": "ok"
  },
  "140P6326P0041": {
-  "error": "Request failed: Server disconnected without sending a response.",
   "piid": "140P6326P0041",
   "sol": "",
-  "status": "error"
+  "status": "none"
  },
  "140P6426C0001": {
   "notice_id": "cb7ca55c07fa4f9cb07de86614c86a14",
@@ -2367,10 +2366,9 @@
   "status": "none"
  },
  "15B31626P00000089": {
-  "error": "API request failed with status 502",
   "piid": "15B31626P00000089",
   "sol": "",
-  "status": "error"
+  "status": "none"
  },
  "15B31626P00000098": {
   "piid": "15B31626P00000098",
@@ -18003,7 +18001,7 @@
   "status": "none"
  },
  "FA825126CB001": {
-  "error": "HTTP Error 406: Not Acceptable",
+  "error": "HTTP Error 400: Bad Request",
   "piid": "FA825126CB001",
   "sol": "FA825126RB002",
   "status": "error"
@@ -19038,13 +19036,13 @@
   "status": "none"
  },
  "SPE60226P0470": {
-  "error": "HTTP Error 406: Not Acceptable",
+  "error": "HTTP Error 400: Bad Request",
   "piid": "SPE60226P0470",
   "sol": "",
   "status": "error"
  },
  "SPE60226P0471": {
-  "error": "HTTP Error 406: Not Acceptable",
+  "error": "HTTP Error 400: Bad Request",
   "piid": "SPE60226P0471",
   "sol": "",
   "status": "error"
