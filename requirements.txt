@@ -1,3 +1,4 @@
 duckdb
 pandas
 matplotlib
+huggingface_hub

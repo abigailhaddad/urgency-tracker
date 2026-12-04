@@ -15,7 +15,20 @@ import argparse
 
 import duckdb
 
-HF = "https://huggingface.co/datasets/abigailhaddad/usaspending-bulk-awards/resolve/main/serve/contracts"
+HF_DATASET = "abigailhaddad/usaspending-bulk-awards"
+HF = f"https://huggingface.co/datasets/{HF_DATASET}/resolve/main/serve/contracts"  # where the files live (for links)
+
+
+def fy_file(year: int) -> str:
+    """Local path of the fiscal year's file, downloaded whole (one request, cached by commit).
+
+    DuckDB over the /resolve/ URL reads a file of this size in about a thousand range requests (a footer, then
+    every row group and column), each counted against the account's Hugging Face limit of 5,000 resolver
+    requests per 5 minutes, shared by every job on the account. One download of the whole file is one.
+    """
+    from huggingface_hub import hf_hub_download
+
+    return hf_hub_download(HF_DATASET, f"serve/contracts/{year}.parquet", repo_type="dataset")
 
 # Award-level rollup (group the contract *actions* by PIID) of urgency-coded contracts.
 QUERY = """
@@ -66,8 +79,7 @@ def main() -> int:
     out = args.out or f"urgency_contracts_fy{args.year}.csv"
 
     con = duckdb.connect()
-    con.execute("INSTALL httpfs; LOAD httpfs;")
-    df = con.execute(QUERY.format(src=f"{HF}/{args.year}.parquet")).df()
+    df = con.execute(QUERY.format(src=fy_file(args.year))).df()
     # USAspending's award page is /award/<contract_award_unique_key> (CONT_AWD_… or CONT_IDV_…).
     df["usaspending_url"] = "https://www.usaspending.gov/award/" + df["award_key"].astype(str)
     df = df.drop(columns=["award_key"])

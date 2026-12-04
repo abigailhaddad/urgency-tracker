@@ -25,7 +25,7 @@ import duckdb
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from urgency_contracts import HF  # noqa: E402
+from urgency_contracts import fy_file  # noqa: E402
 
 FY = 2026
 OUT = ROOT / "site" / "urgent.json"
@@ -131,8 +131,7 @@ def fetch_protests(keys: set) -> dict:
 
 def build() -> int:
     con = duckdb.connect()
-    con.execute("INSTALL httpfs; LOAD httpfs;")
-    df_all = con.execute(FEED_QUERY.format(src=f"{HF}/{FY}.parquet")).df()
+    df_all = con.execute(FEED_QUERY.format(src=fy_file(FY))).df()
     # Total FY26 urgency *obligation flow* — every urgency action, including money
     # added to (or pulled from) contracts awarded in earlier years.
     obligation_flow = float(df_all.obligated.sum())
