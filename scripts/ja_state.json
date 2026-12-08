@@ -18001,7 +18001,7 @@
   "status": "none"
  },
  "FA825126CB001": {
-  "error": "HTTP Error 400: Bad Request",
+  "error": "HTTP Error 406: Not Acceptable",
   "piid": "FA825126CB001",
   "sol": "FA825126RB002",
   "status": "error"
@@ -19036,13 +19036,13 @@
   "status": "none"
  },
  "SPE60226P0470": {
-  "error": "HTTP Error 400: Bad Request",
+  "error": "HTTP Error 406: Not Acceptable",
   "piid": "SPE60226P0470",
   "sol": "",
   "status": "error"
  },
  "SPE60226P0471": {
-  "error": "HTTP Error 400: Bad Request",
+  "error": "HTTP Error 406: Not Acceptable",
   "piid": "SPE60226P0471",
   "sol": "",
   "status": "error"
