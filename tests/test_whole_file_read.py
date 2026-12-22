@@ -73,7 +73,7 @@ def test_contract_rollup_from_the_local_copy(hub, tmp_path, monkeypatch):
 
 def test_feed_query_runs_on_the_local_copy(hub):
     df = duckdb.connect().execute(build_feed.FEED_QUERY.format(src=uc.fy_file(2026))).df().set_index("piid")
-    assert sorted(df.index) == ["A1", "B2"] and bool(df.loc["A1", "awarded_fy26"])
+    assert sorted(df.index) == ["A1", "B2"] and bool(df.loc["A1", "awarded_this_fy"])
     assert df.loc["B2", "urgency_type"] == "vehicle"
 
 

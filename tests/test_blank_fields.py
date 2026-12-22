@@ -23,14 +23,16 @@ def build(tmp_path, monkeypatch, blank):
     df.to_parquet(src, index=False)
     monkeypatch.delenv("TANGO_API_KEY", raising=False)
     monkeypatch.setattr(build_feed, "fy_file", lambda year: str(src))
-    for name in ("OUT", "STATE", "JA_JSON"):
-        monkeypatch.setattr(build_feed, name, tmp_path / f"{name}.json")
-    monkeypatch.setattr(build_feed, "JA_DIR", tmp_path / "ja")
+    monkeypatch.setattr(build_feed, "fiscal_years", lambda con: [2026])
+    monkeypatch.setattr(build_feed.justifications, "attach", lambda con, awards, sols: ({}, {}))
+    monkeypatch.setattr(build_feed, "SITE", tmp_path / "site")
+    monkeypatch.setattr(build_feed, "JA_JSON", tmp_path / "site" / "justifications.json")
+    monkeypatch.setattr(build_feed, "STATE", tmp_path / "state.json")
     assert build_feed.build() == 0
 
     def no_nan(x):
         raise AssertionError(f"{x} in urgent.json")
-    feed = json.loads((tmp_path / "OUT.json").read_text(), parse_constant=no_nan)
+    feed = json.loads((tmp_path / "site" / "urgent.json").read_text(), parse_constant=no_nan)
     return {a["piid"]: a for a in feed["awards"]}
 
 

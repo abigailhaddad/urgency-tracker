@@ -99,7 +99,7 @@
   .modal-kv dd{ margin:0; word-break:break-word; }
   .modal-desc{ margin-top:16px; font-size:.9rem; line-height:1.55; }
   .modal-desc strong{ display:block; color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
-  /* written J&A (lazy-loaded from justifications/<piid>.json) */
+  /* written J&A */
   .modal-ja{ margin-top:16px; }
   .modal-ja > strong{ display:block; color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
   .ja-text{ font-size:.86rem; line-height:1.55; word-break:break-word; max-height:360px; overflow:auto;
@@ -111,6 +111,9 @@
   .ja-text hr{ border:0; border-top:1px solid rgba(0,0,0,.14); margin:12px 0; }
   .ja-text mark{ background:#fde68a; color:inherit; padding:0 1px; border-radius:2px; }
   .ja-src{ font-size:.75rem; opacity:.75; margin-top:6px; }
+  .years{ display:flex; gap:8px; margin:10px 0 0; }
+  .years a{ border:1px solid var(--line); border-radius:999px; padding:3px 12px; font-size:.85rem; text-decoration:none; color:var(--accent); }
+  .years a.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
   .ja-note{ font-size:.86rem; color:var(--muted); }
   .btn-acc{ display:inline-block; margin-top:16px; background:var(--accent); color:#fff; border-radius:9px; padding:9px 14px; font-weight:600; text-decoration:none; font-size:.9rem; }
 
@@ -123,18 +126,20 @@
 <div class="wrap">
   <header>
     <h1>Federal contracts awarded under&nbsp;"urgency"</h1>
-    <p class="sub">Contracts the government <strong>awarded in fiscal year 2026</strong> without full and open competition citing "unusual and compelling urgency" (FAR&nbsp;6.302-2). They come in <strong>two kinds, counted separately</strong>: urgency invoked <strong>on the award itself</strong> (mostly standalone sole-source contracts), and orders that inherited the urgency code from a parent <strong>contract vehicle</strong> set up citing urgency (almost all border-wall construction — competed or sole-sourced at the order level). The two totals are never added together (see <em>"What is this &amp; how it's counted"</em> below). Click any row for detail; every award links to its USAspending page.</p>
+    <p class="sub">Contracts the government <strong>awarded in fiscal year <span class="fy"></span></strong> without full and open competition citing "unusual and compelling urgency" (FAR&nbsp;6.302-2). They come in <strong>two kinds, counted separately</strong>: urgency invoked <strong>on the award itself</strong> (mostly standalone sole-source contracts), and orders that inherited the urgency code from a parent <strong>contract vehicle</strong> set up citing urgency (competed or sole-sourced at the order level; in fiscal year 2026, almost all border-wall construction). The two totals are never added together (see <em>"What is this &amp; how it's counted"</em> below). Click any row for detail; every award links to its USAspending page.</p>
+    <nav class="years" id="years" aria-label="Fiscal year"></nav>
     <p class="freshness" id="freshness"></p>
     <details class="about">
       <summary>What is this &amp; how it's counted</summary>
       <p>Agencies normally must compete contracts. One legal way to skip that is to claim "unusual and compelling urgency" — the standard being that the government would suffer serious injury, financial or otherwise, without it. On each award's USAspending page, the designation appears under <em>Additional Details → Competition Details</em> as "Other than Full and Open Competition: Urgency." That's the reason <em>code</em>, not the written justification.</p>
       <p>These are all <strong>FAR&nbsp;6.302-2</strong> awards, and they come in a few flavors — shown in the <strong>Type</strong> column: <em>definitive contracts</em> (a new standalone contract), <em>delivery orders</em> (an order placed against an existing contract vehicle), and <em>purchase orders</em> (small simplified buys). A written Justification &amp; Approval (J&amp;A) gets posted to SAM.gov mainly for the standalone contracts; for a delivery order the justification usually lives at the <em>parent</em> vehicle, and purchase orders fall below the threshold — so most awards here have no posted J&amp;A, and the <span style="color:#3b7a57;font-weight:700">📄 Justification</span> badge marks the ones that do (an amber <span style="color:#b45309;font-weight:700">📄 Parent J&amp;A</span> means the justification we found is the parent vehicle's, not the order's).</p>
+      <p>Justifications come from my <a href="https://huggingface.co/datasets/abigailhaddad/federal-ja-documents">collection of the ones agencies post to SAM.gov</a>, which starts January 20, 2025. They're matched on the contract number or the solicitation number, so one posted without either won't show up here.</p>
       <p><strong>Two kinds of urgency award — counted separately, never summed.</strong> The wrinkle is that a task or delivery order <em>inherits</em> its competition code from the parent contract vehicle it's placed against, so the same "URGENCY" code can mean two different things:</p>
       <ul style="margin:0 0 8px 0; padding-left:20px">
-        <li><strong>Urgency on the award</strong> (~$3.8B): urgency is the basis on this award itself — a standalone sole-source contract, or an order whose own "fair opportunity" basis (FAR&nbsp;16.505) is urgency. Competition was skipped <em>here</em>, for urgency.</li>
-        <li><strong>Urgency on the vehicle</strong> (~$23B, almost all border-wall construction): the award only inherited the urgency code from a parent vehicle that was set up citing urgency. At the <em>order</em> level it was either <em>competed</em> among the vehicle's contractors ("fair opportunity given") or sole-sourced on another basis ("only one source"). The urgency justification lives one level up, at the vehicle — not on this order.</li>
+        <li><strong>Urgency on the award</strong> (<span id="sumAward"></span>): urgency is the basis on this award itself — a standalone sole-source contract, or an order whose own "fair opportunity" basis (FAR&nbsp;16.505) is urgency. Competition was skipped <em>here</em>, for urgency.</li>
+        <li><strong>Urgency on the vehicle</strong> (<span id="sumVehicle"></span>): the award only inherited the urgency code from a parent vehicle that was set up citing urgency. At the <em>order</em> level it was either <em>competed</em> among the vehicle's contractors ("fair opportunity given") or sole-sourced on another basis ("only one source"). The urgency justification lives one level up, at the vehicle — not on this order.</li>
       </ul>
-      <p>Filtering on the urgency code alone lumps both together (~$27B); splitting them keeps the "competition was actually skipped here" number ($3.8B) honest while still showing the much larger flow of contracting that runs through urgency-justified vehicles. Use the <strong>Urgency basis</strong> filter to see either kind on its own.</p>
+      <p>Filtering on the urgency code alone lumps both together; splitting them keeps the "competition was actually skipped here" number honest while still showing the much larger flow of contracting that runs through urgency-justified vehicles. Use the <strong>Urgency basis</strong> filter to see either kind on its own.</p>
       <p id="method"></p>
     </details>
 
@@ -198,6 +203,7 @@ const protestSummary = p => `GAO ${p.case} — ${p.outcome}`
   + (p.protester ? `; protest by ${p.protester}` : '')
   + (p.filed_date ? `; filed ${p.filed_date}` : '')
   + (p.decision_date ? `; decided ${p.decision_date}` : '');
+// JA: the J&A documents by SAM.gov notice id. An award's `ja` says which one is its, and whether it's the vehicle's.
 let DATA = [], piidMap = {}, JA = {}, dt, fm, chipBar, bsModal, FY = '';
 
 // CSV export of the currently-filtered/sorted rows, with EVERY field (incl. the
@@ -224,6 +230,8 @@ const CSV_COLS = [
   ['protest_outcome', a => a.protest && a.protest.outcome],
   ['protest_by', a => a.protest && a.protest.protester],
   ['protest_filed_date', a => a.protest && a.protest.filed_date],
+  ['justification', a => a.ja ? (a.ja.source==='parent' ? "the parent vehicle's" : "this award's") : ''],
+  ['justification_url', a => a.ja && JA[a.ja.doc] ? JA[a.ja.doc].sam_url : ''],
   ['description', a => a.description],
   ['usaspending_url', a => a.url],
 ];
@@ -266,7 +274,7 @@ const FM_COLS = [
 
 function rowsHtml(rows){
   return rows.map(a => `<tr data-piid="${esc(a.piid)}">
-    <td>${esc(a.recipient)}${a.is_new?'<span class="new">new</span>':''}${a.protest?`<span class="badge-protest" title="${esc(protestSummary(a.protest))}">⚖ disputed</span>`:''}${a.ja ? ((JA[a.piid]||{}).source==='parent'
+    <td>${esc(a.recipient)}${a.is_new?'<span class="new">new</span>':''}${a.protest?`<span class="badge-protest" title="${esc(protestSummary(a.protest))}">⚖ disputed</span>`:''}${a.ja ? (a.ja.source==='parent'
     ? '<span class="badge-ja-parent" title="No J&amp;A for this order, but the PARENT contract vehicle has one on file — click to read it (it justifies the vehicle, not this specific order)">📄 Parent J&amp;A</span>'
     : '<span class="badge-ja" title="The agency\'s written justification for skipping competition is on file — click the row to read it">📄 Justification</span>') : ''}${a.urgency_type==='vehicle'?'<span class="badge-vehicle" title="Urgency was cited on the parent contract vehicle, not on this order. At the order level it was competed (\'fair opportunity given\') or sole-sourced on another basis (\'only one source\') — counted separately from urgency-on-the-award.">vehicle-level</span>':''}</td>
     <td>${esc(a.sub_agency)}</td>
@@ -277,7 +285,7 @@ function rowsHtml(rows){
     <td><a href="${a.url}" target="_blank" rel="noopener">USAspending&nbsp;&rarr;</a></td>
     <td>${(a.obligated/1e6).toFixed(3)}</td><td>${esc(a.agency)}</td><td>${esc(a.category||'')}</td>
     <td>${a.protest?esc(a.protest.outcome):''}</td>
-    <td>${a.ja && JA[a.piid] && JA[a.piid].text ? esc(JA[a.piid].text) : ''}</td>
+    <td>${a.ja && JA[a.ja.doc] && JA[a.ja.doc].text ? esc(JA[a.ja.doc].text) : ''}</td>
     <td class="basis">${a.urgency_type==='vehicle'?'On the vehicle':'On the award'}</td>
   </tr>`).join('');
 }
@@ -372,14 +380,12 @@ function openDetail(a){
      <a class="btn-acc" href="${a.url}" target="_blank" rel="noopener">View on USAspending →</a>`;
   bsModal.show();
   if(a.ja){
-    loadJustification(a.piid);                                   // render + highlight
+    loadJustification(a);                                   // render + highlight
     document.getElementById('detailModal')
       .addEventListener('shown.bs.modal', scrollJaToMark, { once:true });  // then scroll to it
   }
 }
 
-// The J&A corpus is loaded once with the feed (JA map); the modal reads it in-memory —
-// would bloat it), so fetch it on demand the first time a row with one is opened.
 // Render reflowed J&A text (paragraphs separated by blank lines) as HTML: bold ALL-CAPS
 // headings and the numbered "N. Title (FAR …)." lead-ins, render our em-dash separator
 // as a rule.
@@ -402,18 +408,20 @@ function jaHtml(text, query){
 // The term currently typed into the "Justification text" filter (col 10), if any.
 function currentJaQuery(){ const f = fm && fm.activeFilters && fm.activeFilters['11']; return f ? f.value : ''; }
 
-function renderJustificationInto(el, j, query){
+function renderJustificationInto(el, ja, query){
   if(!el) return;
+  const j = ja && JA[ja.doc];
   if(!j){ el.textContent = 'Justification unavailable.'; return; }
   const link = j.sam_url
-    ? `<div class="ja-src">Source: <a href="${esc(j.sam_url)}" target="_blank" rel="noopener">Justification &amp; Approval on SAM.gov →</a>${j.pdfs&&j.pdfs[0]?` · ${esc(j.pdfs[0].name)}`:''}</div>`
+    ? `<div class="ja-src">Source: <a href="${esc(j.sam_url)}" target="_blank" rel="noopener">Justification &amp; Approval on SAM.gov →</a>, posted ${fmtDate(j.posted)}${j.files&&j.files[0]?` · ${esc(j.files[0])}`:''}</div>`
+      + (ja.others.length ? `<div class="ja-src">Also posted for this ${ja.source==='parent'?'vehicle':'award'}: ${ja.others.map((n,i)=>`<a href="https://sam.gov/opp/${esc(n)}/view" target="_blank" rel="noopener">notice ${i+2}</a>`).join(', ')}</div>` : '')
     : '';
-  const parentNote = j.source==='parent'
-    ? `<div class="ja-parent-note">⚠ This is the <strong>parent contract vehicle's</strong> J&amp;A — it justifies the vehicle, not this specific order.${j.parent_piid?` Parent: ${esc(j.parent_piid)}.`:''}</div>`
+  const parentNote = ja.source==='parent'
+    ? `<div class="ja-parent-note">⚠ This is the <strong>parent contract vehicle's</strong> J&amp;A — it justifies the vehicle, not this specific order.${ja.parent_piid?` Parent: ${esc(ja.parent_piid)}.`:''}</div>`
     : '';
   if(j.text){
     el.classList.remove('ja-note');
-    const ocrNote = j.ocr ? `<div class="ja-src">Transcribed from a scanned/image PDF by an LLM — verify against the source before quoting.</div>` : '';
+    const ocrNote = j.transcribed ? `<div class="ja-src">Transcribed from a scanned/image PDF by an LLM — verify against the source before quoting.</div>` : '';
     el.innerHTML = `${parentNote}<div class="ja-text">${jaHtml(j.text, query)}</div>${ocrNote}${link}`;
     // The scroll-to-highlight happens on the modal's shown.bs.modal event (see
     // openDetail) — the nested scroll boxes only have layout once it's fully shown.
@@ -421,10 +429,10 @@ function renderJustificationInto(el, j, query){
     el.innerHTML = `${parentNote}<div class="ja-note">A Justification &amp; Approval was posted, but its text couldn't be pulled — it's either access-restricted on SAM.gov or a scanned image. Open it via the link below.</div>${link}`;
   }
 }
-function loadJustification(piid){
+function loadJustification(a){
   // The corpus is already in memory (loaded with the feed) — render synchronously,
   // highlighting whatever the user searched the justification text for.
-  renderJustificationInto(document.querySelector('#modalBody .modal-ja .ja-body'), JA[piid], currentJaQuery());
+  renderJustificationInto(document.querySelector('#modalBody .modal-ja .ja-body'), a.ja, currentJaQuery());
 }
 // Scroll the modal to the first highlighted match — called on shown.bs.modal, when the
 // nested scroll containers (modal body + the .ja-text box) finally have layout.
@@ -459,17 +467,26 @@ function renderStats(){
 }
 
 Promise.all([
-  fetch('urgent.json').then(r=>r.json()),
+  // urgent.json is the current fiscal year and lists the years there are; ?fy=2026 shows an earlier one.
+  fetch('urgent.json').then(r=>r.json()).then(d=>{
+    const y = Number(new URLSearchParams(location.search).get('fy'));
+    return d.years.slice(1).includes(y) ? fetch(`urgent_${y}.json`).then(r=>r.json()) : d;
+  }),
   // Consolidated J&A corpus — powers the modal + full-text search. Tolerate its
   // absence (the feed still works without justifications).
   fetch('justifications.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
 ]).then(([d, ja])=>{
   JA = ja || {};
   DATA = d.awards; DATA.forEach(a=>piidMap[a.piid]=a); FY = d.fiscal_year;
-  const s = d.summary;
-  document.getElementById('freshness').textContent = `↻ Updates monthly from USAspending — current through ${fmtDate(d.data_through)}`;
+  const s = d.summary, past = FY !== d.years[0];
+  document.querySelectorAll('.fy').forEach(e => e.textContent = FY);
+  document.getElementById('years').innerHTML = d.years.map((y,i) =>
+    `<a href="${i ? '?fy='+y : './'}" class="${y===FY?'on':''}"${y===FY?' aria-current="page"':''}>FY${y}${i?'':' so far'}</a>`).join('');
+  document.getElementById('sumAward').textContent = money(s.on_award_obligated);
+  document.getElementById('sumVehicle').textContent = money(s.on_vehicle_obligated);
+  document.getElementById('freshness').textContent = `↻ Updates weekly from USAspending — FY${FY} awards through ${fmtDate(d.data_through)}`;
   document.getElementById('method').textContent =
-    `Each contract here has a new-award action in FY${d.fiscal_year}, so it was awarded this year — even if $0 has been obligated to it so far. FY${d.fiscal_year} modifications and de-obligations of contracts awarded in earlier years (${s.excluded_older_contracts.toLocaleString()} of them) aren't listed. The two headline figures — ${money(s.on_award_obligated)} across ${s.on_award_awards.toLocaleString()} awards where urgency is cited on the award, and ${money(s.on_vehicle_obligated)} across ${s.on_vehicle_awards} orders off urgency-justified vehicles — are reported separately and never summed.`;
+    `Each contract here has a new-award action in FY${d.fiscal_year}, so it was awarded that year — even if $0 has been obligated to it so far. FY${d.fiscal_year} modifications and de-obligations of contracts awarded in earlier years (${s.excluded_older_contracts.toLocaleString()} of them) aren't listed. The two headline figures — ${money(s.on_award_obligated)} across ${s.on_award_awards.toLocaleString()} awards where urgency is cited on the award, and ${money(s.on_vehicle_obligated)} across ${s.on_vehicle_awards.toLocaleString()} orders off urgency-justified vehicles — are reported separately and never summed.`;
   document.getElementById('through').textContent = ` Data through ${fmtDate(d.data_through)}.`;
 
   document.getElementById('mainBody').innerHTML = rowsHtml(DATA);
@@ -490,7 +507,10 @@ Promise.all([
     formatChipValue: (col,f) => col.type==='range'
       ? (f.min!=null&&f.max!=null ? `$${f.min}M–$${f.max}M` : f.min!=null ? `≥ $${f.min}M` : `≤ $${f.max}M`)
       : (f.type==='multiselect' ? f.values.join(', ') : f.value) });
-  fm.subscribe(()=>fm.toURL());
+  fm.subscribe(()=>{
+    fm.toURL();                       // rewrites the whole query string from the filters, so put the year back
+    if(past){ const u = new URL(location); u.searchParams.set('fy', FY); history.replaceState(null, '', u); }
+  });
 
   document.getElementById('addFilterBtn').addEventListener('click', openFilterSelection);
   document.getElementById('dlBtn').addEventListener('click', exportCSV);

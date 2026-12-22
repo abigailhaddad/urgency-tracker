@@ -51,6 +51,34 @@ def main() -> int:
             # add-filter popover opens
             page.click("#addFilterBtn")
             page.wait_for_selector(".filter-popover", timeout=10000)
+            # every year has a page, a J&A opens on it, and a filter keeps the year in the URL
+            import json
+            years = json.loads((SITE / "urgent.json").read_text())["years"]
+            for y in years:
+                past = y != years[0]
+                feed = json.loads((SITE / (f"urgent_{y}.json" if past else "urgent.json")).read_text())
+                page.goto(f"http://127.0.0.1:{PORT}/" + (f"?fy={y}" if past else ""), wait_until="networkidle")
+                page.wait_for_selector("#years a.on", timeout=20000)
+                seen = page.inner_text("#years a.on") + " / " + page.inner_text("header .fy")
+                if str(y) not in seen.split(" / ")[0] or seen.split(" / ")[1] != str(y):
+                    errors.append(f"FY{y} page shows {seen}")
+                shown = page.evaluate("DATA.length")
+                if shown != len(feed["awards"]):
+                    errors.append(f"FY{y} page has {shown} awards, the file has {len(feed['awards'])}")
+                for source in ("award", "parent"):
+                    a = next((a for a in feed["awards"] if a["ja"] and a["ja"]["source"] == source), None)
+                    if a:
+                        page.evaluate("p => openDetail(piidMap[p])", a["piid"])
+                        page.wait_for_selector("#detailModal.show", timeout=10000)
+                        if a["ja"]["doc"] not in page.inner_html("#modalBody .ja-body"):
+                            errors.append(f"{a['piid']}: its J&A doesn't show")
+                        if ("parent contract vehicle's" in page.inner_text("#modalBody .ja-body")) != (source == "parent"):
+                            errors.append(f"{a['piid']}: wrong label on a {source} J&A")
+                        page.click("#detailModal .btn-close")
+                        page.wait_for_selector("#detailModal", state="hidden", timeout=15000)
+                page.evaluate("fm.applyText(0, 'inc')")
+                if ("fy=" in page.url) != past or "recipient=inc" not in page.url:
+                    errors.append(f"FY{y}: filtering changed the address to {page.url}")
             browser.close()
     finally:
         httpd.shutdown()
@@ -58,7 +86,7 @@ def main() -> int:
     problems = []
     if rows < 1:
         problems.append("no table rows rendered")
-    if stats < 2:
+    if stats < 1:   # one card per kind of urgency; a new fiscal year can have only one kind
         problems.append(f"summary stats missing (found {stats})")
     if errors:
         problems.append("JS errors: " + " | ".join(errors[:5]))
