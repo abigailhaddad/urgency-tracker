@@ -161,6 +161,8 @@ def build() -> int:
     keys = ({_norm(p) for p in df.piid} | {_norm(s) for s in df.solicitation_id}) - {""}
     protests = fetch_protests(keys)
 
+    # A blank text field comes back from DuckDB as None or as a float NaN, and NaN is truthy,
+    # so `x or ""` doesn't catch it. Every text field below goes through clean().
     def clean(v):
         return "" if v is None or str(v).strip().lower() in ("none", "nan") else str(v).strip()
 
@@ -171,13 +173,13 @@ def build() -> int:
     awards = [
         {
             "piid": r.piid,
-            "recipient": (r.recipient or "").title(),
-            "agency": r.agency or "",                       # top-tier, for the filter
-            "sub_agency": r.sub_agency or r.agency,          # for display
+            "recipient": clean(r.recipient).title(),
+            "agency": clean(r.agency),                       # top-tier, for the filter
+            "sub_agency": clean(r.sub_agency) or clean(r.agency),          # for display
             "funding_agency": clean(r.funding_agency),
             "obligated": round(float(r.obligated)),
             "date": str(r.last_action)[:10],
-            "description": (r.description or "").strip()[:1000],  # full-ish; table clamps, modal shows all
+            "description": clean(r.description)[:1000],  # full-ish; table clamps, modal shows all
             "category": clean(r.category).title(),
             "award_type": clean(r.award_type).title(),   # Delivery Order / Definitive Contract / Purchase Order
             "urgency_type": r.urgency_type,               # 'award' (on the award) or 'vehicle' (inherited from parent)
