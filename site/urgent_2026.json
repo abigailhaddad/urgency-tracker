@@ -11,7 +11,7 @@
   "obligation_flow": 34943346683,
   "excluded_older_contracts": 1257,
   "new_since_last": 0,
-  "disputed": 0,
+  "disputed": 5,
   "with_own_justification": 214,
   "with_parent_justification": 209
  },
@@ -59,7 +59,13 @@
    "place": "Terlingua, Texas",
    "pop_start": "2026-06-03",
    "pop_end": "2027-07-27",
-   "protest": null,
+   "protest": {
+    "case": "B-424576",
+    "outcome": "Dismissed",
+    "protester": "Southwest Valley Constructors Co.",
+    "filed_date": "2026-06-12",
+    "decision_date": "2026-07-17"
+   },
    "url": "https://www.usaspending.gov/award/CONT_AWD_70B01C26F00000405_7014_70B01C26D00000012_7014",
    "is_new": false,
    "ja": null
@@ -952,7 +958,13 @@
    "place": "Washington, District Of Columbia",
    "pop_start": "2026-08-07",
    "pop_end": "2027-02-06",
-   "protest": null,
+   "protest": {
+    "case": "B-424748",
+    "outcome": "Denied",
+    "protester": "Acacia Center for Justice",
+    "filed_date": "2026-09-14",
+    "decision_date": "2026-11-18"
+   },
    "url": "https://www.usaspending.gov/award/CONT_AWD_7571MN26C00029_7571_-NONE-_-NONE-",
    "is_new": false,
    "ja": {
@@ -3236,7 +3248,13 @@
    "place": "Williamsburg, Virginia",
    "pop_start": "2025-12-15",
    "pop_end": "2026-08-14",
-   "protest": null,
+   "protest": {
+    "case": "B-424144",
+    "outcome": "Dismissed",
+    "protester": "Professional Solutions Delivered, LLC",
+    "filed_date": "2025-12-08",
+    "decision_date": "2025-12-19"
+   },
    "url": "https://www.usaspending.gov/award/CONT_AWD_N0018926CZ002_9700_-NONE-_-NONE-",
    "is_new": false,
    "ja": null
@@ -6523,7 +6541,13 @@
    "place": "",
    "pop_start": "2026-03-23",
    "pop_end": "2026-09-30",
-   "protest": null,
+   "protest": {
+    "case": "B-424407",
+    "outcome": "Pending",
+    "protester": "ASG Solutions Corporation- dba American Systems Group",
+    "filed_date": "2026-04-10",
+    "decision_date": ""
+   },
    "url": "https://www.usaspending.gov/award/CONT_AWD_N0018926PL052_9700_-NONE-_-NONE-",
    "is_new": false,
    "ja": null
@@ -80995,7 +81019,13 @@
    "place": "",
    "pop_start": "2026-04-20",
    "pop_end": "2026-06-12",
-   "protest": null,
+   "protest": {
+    "case": "B-424459",
+    "outcome": "Withdrawn",
+    "protester": "Schuyler Line Navigation Company, LLC",
+    "filed_date": "2026-05-01",
+    "decision_date": "2026-05-11"
+   },
    "url": "https://www.usaspending.gov/award/CONT_AWD_N6945026P0003_9700_-NONE-_-NONE-",
    "is_new": false,
    "ja": {
